@@ -1,6 +1,6 @@
 # 04: UI/UX polish
 
-Status: ready-for-agent
+Status: done
 Blocked by: 03
 Spec: docs/PRD.md (§7 NFR2 to NFR4; §14 error handling)
 
@@ -50,12 +50,29 @@ Make StudySprint look calm, consistent and easy to use on phone and desktop, usi
 
 ## Definition of Done
 
-- [ ] Every screen meets NFR2 to NFR4.
-- [ ] No behaviour change: the listed acceptance criteria still pass.
-- [ ] `npm test` (all existing tests), `npm run lint` and `npm run build` succeed.
-- [ ] The branch is merged into `main` and pushed.
+- [x] Every screen meets NFR2 to NFR4.
+- [x] No behaviour change: the listed acceptance criteria still pass.
+- [x] `npm test` (all existing tests), `npm run lint` and `npm run build` succeed.
+- [x] The branch is merged into `main` and pushed.
 
 ## Git
 
 - Branch: `ticket-4`
 - Commit: `feat: polished responsive UI`
+
+## Comments
+
+**Closed 2026-12-15.** Built with the `frontend-design` skill.
+
+**Design:** a ruled index card (red header rule, faint blue lines) as the one memorable element, flipping to reveal the answer. Warm paper background (`#f5f2ea`), one ink-blue accent (`#1f4fa0`), Atkinson Hyperlegible via `next/font` (part of Next.js, no new package). A five-slot box indicator next to the existing "Box N" text. "Got it" is the filled primary button and "Missed it" the outlined secondary button, rather than green and red, so they work for colour-blind users.
+
+**Checks:**
+- 54/54 tests pass unchanged; `tsc`, `npm run lint` (0 warnings) and `npm run build` succeed. No business logic, messages or tests changed.
+- Headless Edge screenshots at a true 360 px viewport (inside an iframe): home, deck and study pages fit with no horizontal scrolling; 1280 px desktop correct. A static render of the flipped state shows only the answer side.
+- All buttons and links are at least 44 px tall. Text contrast is about 5.5:1 or better; input borders are 3:1 or better (WCAG 1.4.11). Visible focus outline; reduced motion turns the flip into an instant change.
+- The answer text is added to the page only on Reveal, so it isn't in the rendered markup, find-in-page or a no-CSS view, and screen readers announce it through the live region.
+- Regression against Supabase: home, deck, empty deck, study, empty study (AC21), not-found, footer notice and a `recordAnswer` roundtrip all work; no server errors.
+
+**Fixed during review:** 44 px back links, darker input borders, answer added only on Reveal, custom CSS moved into Tailwind's `base` and `components` layers so utilities can override it, a shared page-title style.
+
+**Needs a browser (in the ticket 05 final regression):** keyboard-only run and the click-through flows.

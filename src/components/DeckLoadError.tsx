@@ -1,6 +1,6 @@
 export function DeckLoadError() {
   return (
-    <p role="alert" className="text-red-700">
+    <p role="alert" className="font-bold text-danger">
       Couldn&apos;t load this deck. Please refresh the page.
     </p>
   );
