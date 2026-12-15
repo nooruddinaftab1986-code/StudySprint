@@ -19,6 +19,18 @@ export async function listDecks(): Promise<Deck[]> {
   return data;
 }
 
+/** One deck by id, or null if it doesn't exist. `id` must be a valid UUID. */
+export async function getDeck(id: string): Promise<Deck | null> {
+  const { data, error } = await getDb()
+    .from("decks")
+    .select("id, name, created_at")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error(`getDeck failed: ${error.message}`);
+  return data;
+}
+
 /** Inserts a deck. `name` must already be validated and trimmed. */
 export async function createDeck(name: string): Promise<void> {
   const { error } = await getDb().from("decks").insert({ name });
