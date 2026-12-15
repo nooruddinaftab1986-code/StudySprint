@@ -136,7 +136,10 @@ The browser never talks to Supabase directly.
 
 ## 9. Data model
 
-Two tables, kept in one SQL migration in the repo (`supabase/migrations/0001_init.sql`), which is the single source of truth. It replaces the brief's sample SQL and matches it except for the extra trim and not-null checks.
+Two tables, defined by SQL migrations in the repo, which are the single source of truth. Run them in order in the Supabase SQL Editor:
+
+1. `supabase/migrations/0001_init.sql`: tables, constraints, index on `cards.deck_id`, RLS enabled with no policies. It replaces the brief's sample SQL and matches it except for the extra trim and not-null checks.
+2. `supabase/migrations/0002_service_role_grants.sql`: table privileges for `service_role` only (`select`, `insert` on decks; `select`, `insert`, `update` on cards). Supabase projects with "automatically expose new tables" turned off give API roles no table privileges, so without this even the secret key gets "permission denied". `anon` and `authenticated` get no privileges.
 
 **decks**
 
@@ -379,7 +382,7 @@ The MVP is done when all of the following are true:
 1. R1 to R10 are implemented and AC1 to AC23 pass (automated or manual, as marked).
 2. `npm test` passes with at least T1 to T6 (target T1 to T24), and no test has been deleted or weakened.
 3. `npm run lint` and `npm run build` succeed.
-4. The migration has been applied in Supabase: both tables exist with their constraints, and RLS is enabled with no policies.
+4. Both migrations (0001, 0002) have been applied in Supabase: both tables exist with their constraints, RLS is enabled with no policies, and only `service_role` has table privileges.
 5. The app is deployed on Vercel with `SUPABASE_URL` and `SUPABASE_SECRET_KEY` set as environment variables. On the live URL a visitor can create a deck, add cards and study (S2, S3, S5, S6 pass in production).
 6. The public GitHub repo contains the PRD and the tickets folder, has at least 6 commits with clear messages, used branches for tickets, and has **no `.env*` files or secrets** in its history.
 7. Manual smoke tests S1 to S14 pass on the live deployment.

@@ -1,6 +1,6 @@
 # 01: Project setup and deck management
 
-Status: ready-for-agent
+Status: done
 Blocked by: None (can start immediately)
 Spec: docs/PRD.md (§5 R1, R2, R10; §8; §9; §11; §12; §13)
 
@@ -68,13 +68,22 @@ Create a working, deployable Next.js app where a visitor can create a deck and s
 
 ## Definition of Done
 
-- [ ] AC1, AC2, AC3, AC4 and AC23 pass.
-- [ ] T18 to T21 pass; `npm test`, `npm run lint` and `npm run build` succeed.
-- [ ] The migration file is committed and applied in Supabase; RLS is on for both tables.
-- [ ] No secrets or `.env*` files are tracked; the secret key is only used in server-only code.
-- [ ] The branch is merged into `main`.
+- [x] AC1, AC2, AC3, AC4 and AC23 pass.
+- [x] T18 to T21 pass; `npm test`, `npm run lint` and `npm run build` succeed.
+- [x] The migrations (0001 init, 0002 service_role grants) are committed and applied in Supabase; RLS is on for both tables.
+- [x] No secrets or `.env*` files are tracked; the secret key is only used in server-only code.
+- [x] The branch is merged into `main`.
 
 ## Git
 
 - Branch: `ticket-1`
 - Commit: `feat: project setup, create and list decks`
+
+## Comments
+
+**Closed 2026-12-15.** All Definition of Done items met.
+
+- Automated: T18 to T21 plus one extra trim-boundary test (7 tests) pass; `tsc`, `npm run lint` and `npm run build` succeed.
+- Manual, against the live Supabase database: S1 empty state; S2 "Biology" created (submitted with surrounding spaces, stored trimmed), listed, and still present after a reload and a server restart; blank name shows "Deck name is required" and an 81-character name shows "Deck name must be 80 characters or fewer", with no rows created; S12 footer notice; S13 `.env.local` ignored.
+- Deviation: added `0002_service_role_grants.sql` because the Supabase project does not auto-grant table privileges to API roles ("permission denied for table decks"). PRD §9 updated.
+- Package note: the Next.js 16.5 scaffold uses `@tailwindcss/turbopack` (approved) instead of a PostCSS setup; `server-only` added (approved).
