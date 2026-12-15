@@ -64,12 +64,24 @@ This doesn't block closing this ticket. It's the release check from PRD §20.
 
 ## Definition of Done
 
-- [ ] The live Vercel URL works for creating and listing decks.
-- [ ] The environment variables are set in Vercel only; no secrets are in the repo or the client bundle.
-- [ ] `README.md` is committed with setup steps, the public-demo notice and known limitations.
-- [ ] Pushing to `main` triggers an automatic redeploy.
+- [x] The live Vercel URL works for creating and listing decks.
+- [x] The environment variables are set in Vercel only; no secrets are in the repo or the client bundle.
+- [x] `README.md` is committed with setup steps, the public-demo notice and known limitations.
+- [x] Pushing to `main` triggers an automatic redeploy.
 
 ## Git
 
 - Branch: `ticket-5`
 - Commit: `docs: README and Vercel deployment`
+
+## Comments
+
+**Deployment verified 2026-12-15** (after ticket 01). Live URL: https://study-sprint-steel-rho.vercel.app/
+
+- The live URL returns 200 from Vercel and lists decks read from Supabase ("Biology" and "test"); the public-demo footer is shown (S1, S2 list, S12).
+- GitHub reports a successful "Vercel" commit status on `main`, so the Git integration auto-deploys pushes to `main`.
+- S14: the page HTML and all JS chunks contain no secret key, no `SUPABASE_SECRET_KEY` and no Supabase URL.
+- S13: no `.env*` file and no Supabase key pattern anywhere in git history.
+- Vercel environment variables were set by the user in the dashboard; their presence is inferred from the working database connection (not inspected directly).
+- `README.md` added with the live URL, setup, environment variable names, migrations, commands, deployment and known limitations.
+- **Pending:** the final production regression above, after tickets 02, 03 and 04 are merged. Status stays open until then.
