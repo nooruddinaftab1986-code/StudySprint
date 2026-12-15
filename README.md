@@ -56,6 +56,21 @@ Requirements: Node.js (LTS), npm, and a free Supabase project.
 | `npm run lint` | Run ESLint |
 | `npm run build` | Production build |
 
+## Tests
+
+`npm test` runs 54 Vitest unit tests on the pure business logic (PRD §13). The six mandatory assignment scenarios:
+
+| ID | Scenario | Test file |
+|---|---|---|
+| T1 | A card in Box 2 answered correctly moves to Box 3 | `src/lib/leitner.test.ts` |
+| T2 | A card in Box 5 answered correctly stays in Box 5 | `src/lib/leitner.test.ts` |
+| T3 | A card in Box 4 answered wrong goes to Box 1 | `src/lib/leitner.test.ts` |
+| T4 | Given cards in boxes 3, 1, 2, the Box 1 card comes first | `src/lib/study-order.test.ts` |
+| T5 | An empty front is rejected with "Front is required" | `src/lib/card-validation.test.ts` |
+| T6 | A 201-character back is rejected | `src/lib/card-validation.test.ts` |
+
+The other tests cover boundaries and negative cases for deck names, card fields, ids, box values, study order and the session summary. Server actions, database access and the UI are checked by hand (see the tickets in `docs/tickets/`).
+
 ## Deployment
 
 The app is deployed on Vercel from the `main` branch of this GitHub repository. Every push to `main` deploys automatically, and other branches get preview URLs.

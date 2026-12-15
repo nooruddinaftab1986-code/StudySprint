@@ -219,6 +219,7 @@ These are the only automated test seams. They do no I/O.
 | `validateDeckName(input)` | Returns the trimmed value, or a field error (§11). |
 | `validateCard({front, back})` | Returns the trimmed values, or field errors for front and back (§11). |
 | `isValidId(value)` | Returns true for a well-formed UUID. |
+| `isValidBox(value)` | Returns true for an integer box from 1 to 5 (validates `fromBox`, §11). Added during ticket 03. |
 | `summarizeSession(results)` | Returns the counts `{ correct, wrong, total }` from the list of answers. |
 
 Data-access functions (`listDecks`, `getDeck`, `listCards`, `createDeck`, `addCard`, `saveAnswer`) are thin wrappers over Supabase and are checked by hand.
@@ -349,7 +350,7 @@ Run locally (`npm run dev`) at the end of each ticket, and on the live Vercel UR
 
 1. **Shared public workspace:** every visitor can see and add to all decks. Anyone with the URL can add content, and the app can't remove it in the MVP.
 2. **Server actions are public:** RLS blocks direct database access, but not the app's own actions (SEC5). There is no rate limiting.
-3. **Retry safeguard isn't full idempotency:** when a card's box doesn't match `fromBox`, the answer is discarded. This prevents double progression after a lost response, but if another visitor or tab changed the card at the same time, this answer is dropped silently (§14).
+3. **Retry safeguard isn't full idempotency:** when a card's box doesn't match `fromBox`, the answer is discarded. This prevents double progression after a lost response, but if another visitor or tab changed the card at the same time, this answer is dropped silently (§14). In that case the session summary still counts the answer.
 4. **No undo:** a mis-tapped answer can't be reversed, and a mistaken card can't be edited or deleted.
 5. **Supabase free tier pauses** inactive projects. If the live app stops working, restore the project in the Supabase dashboard.
 
