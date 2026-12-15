@@ -1,6 +1,6 @@
 # 03: Study mode and Leitner logic
 
-Status: ready-for-agent
+Status: done
 Blocked by: 02
 Spec: docs/PRD.md (§5 R5 to R8; §10; §13; §14)
 
@@ -72,12 +72,40 @@ A visitor can study a deck: cards are shown lowest box first, the visitor reveal
 
 ## Definition of Done
 
-- [ ] AC10 to AC20 and AC21 (study page) pass.
-- [ ] T1 to T4, T7 to T12, T23 and T24 pass, together with all earlier tests (T1 to T6 are now all passing).
-- [ ] `npm test`, `npm run lint` and `npm run build` succeed.
-- [ ] The branch is merged into `main` and pushed.
+- [x] AC10 to AC20 and AC21 (study page) pass. (server side and initial render verified; the click-through checks S5, S7, S8 and S9 need a browser and are in the ticket 05 final regression)
+- [x] T1 to T4, T7 to T12, T23 and T24 pass, together with all earlier tests (T1 to T6 are now all passing).
+- [x] `npm test`, `npm run lint` and `npm run build` succeed.
+- [x] The branch is merged into `main` and pushed.
 
 ## Git
 
 - Branch: `ticket-3`
 - Commit: `feat: study mode with Leitner boxes`
+
+## Comments
+
+**Closed 2026-12-15.**
+
+**Automated tests (54/54 pass, 29 new):**
+- `nextBox`: T1, T2, T3 (mandatory), T7, T8, T9.
+- `isValidBox`: Boxes 1 to 5 accepted; 0, 6, -1, 2.5, NaN, "3", null and undefined rejected.
+- `orderCardsForStudy`: T4 (mandatory), T10, T11, T12 (input not changed, empty input), timestamps compared as instants, extra fields kept.
+- `summarizeSession`: T23, an all-correct session, T24.
+- All T1 to T6 mandatory tests now pass. `tsc`, `npm run lint` and `npm run build` succeed.
+
+**Manual, against the live Supabase database (real `recordAnswer` action over HTTP):**
+- Correct 1→2, 1→2→3, up to 5; correct at 5 stays 5 (T2 live); wrong at 5 → 1; wrong at 1 stays 1.
+- Retry safeguard: sending the same answer twice from Box 1 returned Box 2, not 3.
+- Invalid `fromBox` 9 or 2.5, card id "abc", `correct` "yes", and an unknown card UUID all return "Couldn't save your answer." and change nothing.
+- The deck page shows the saved boxes (S6); the next study session is ordered Box 1, 2, 3 (R7).
+- The study page's first render shows "Card 1 of 3", the front only, and Reveal, with no answer buttons (AC10). An empty deck shows "Add cards to start studying" (AC21); malformed and unknown ids show "Deck not found".
+
+**Needs a browser (in the ticket 05 final regression):** S5 Reveal and answer click-through with the summary, S7 double-click, S8 offline then Try again, S9 Study again and Back to deck.
+
+**Fixed during review:**
+- After a failed save, only "Try again" (same answer) is offered, so a retry can't record a different answer than the first try.
+- Deck loading is shared between the deck and study pages (`loadDeck`, `DeckLoadError`).
+
+**Known limitations:**
+- If another visitor changes a card's box during a save, this answer is dropped (PRD §14) but still counted in the session summary.
+- The Study, Study again and Back to deck controls are plain links that force a full page load, so saved boxes are always re-read.

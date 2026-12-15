@@ -38,3 +38,37 @@ export async function addCard(
 
   if (error) throw new Error(`addCard failed: ${error.message}`);
 }
+
+export type SaveAnswerResult = { status: "saved" | "already-moved"; box: number } | { status: "not-found" };
+
+/**
+ * Compare-and-set (PRD §14): set the box to `toBox` only if the card is still
+ * in `fromBox`. If nothing matched, return the card's current box without
+ * applying the answer again. This is a lightweight retry safeguard, not full
+ * idempotency: a mismatch may be an earlier save of this answer or a
+ * concurrent change by another visitor; in both cases this answer is dropped.
+ */
+export async function saveAnswer(
+  cardId: string,
+  fromBox: number,
+  toBox: number,
+): Promise<SaveAnswerResult> {
+  const db = getDb();
+  const { data: updated, error } = await db
+    .from("cards")
+    .update({ box: toBox })
+    .eq("id", cardId)
+    .eq("box", fromBox)
+    .select("box");
+  if (error) throw new Error(`saveAnswer failed: ${error.message}`);
+  if (updated.length > 0) return { status: "saved", box: updated[0].box };
+
+  const { data: current, error: readError } = await db
+    .from("cards")
+    .select("box")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (readError) throw new Error(`saveAnswer read failed: ${readError.message}`);
+  if (!current) return { status: "not-found" };
+  return { status: "already-moved", box: current.box };
+}
